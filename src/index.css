@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Young Serif', ui-serif, Georgia, serif;
+  --color-page: var(--menu-page);
+  --color-surface: var(--menu-surface);
+  --color-soft: var(--menu-soft);
+  --color-ink: var(--menu-text);
+  --color-muted: var(--menu-muted);
+  --color-line: var(--menu-line);
+  --color-primary: var(--menu-primary);
+  --color-on-primary: var(--menu-on-primary);
+  --color-accent: var(--menu-accent);
+  --color-on-soft: var(--menu-on-soft);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px -10px rgb(0 0 0 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 18px 36px -14px rgb(0 0 0 / 0.24);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply font-sans antialiased;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Soft light over the brand colour, so a menu without a banner still has depth. */
+.menu-hero {
+  background-image:
+    radial-gradient(circle at 85% -20%, rgb(255 255 255 / 0.16), transparent 55%),
+    radial-gradient(circle at 0% 120%, rgb(0 0 0 / 0.22), transparent 60%);
+}
+.menu-rise {
+  animation: menu-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.menu-sheet[open] {
+  animation: menu-sheet 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.menu-sheet[open]::backdrop {
+  animation: menu-fade 0.3s;
+}
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+@keyframes menu-sheet {
+  from {
+    opacity: 0.4;
+    translate: 0 40%;
+  }
+}
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-parallax {
+  to {
+    translate: 0 25%;
+  }
+}
+/* Scroll-linked motion runs only where the browser supports it. Elsewhere everything is simply visible. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-reveal {
+      animation: menu-rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .menu-hero-photo {
+      animation: menu-parallax linear both;
+      animation-timeline: scroll();
+      animation-range: 0 24rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The QR generator renders print sheets outside #root and shows them only on paper. */
+.print-sheets {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  body.has-print-sheets {
+    background: #fff;
+  }
+  body.has-print-sheets > #root {
+    display: none;
+  }
+  .print-sheets {
+    display: block;
+    color: #000;
+  }
+}
